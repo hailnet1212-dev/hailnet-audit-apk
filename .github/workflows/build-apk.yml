@@ -1,10 +1,8 @@
 name: Build HailNet Audit APK
-
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,13 +14,12 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "17"
+          java-version: "21"
       - name: Build Android APK via Capacitor
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "HailNet Audit" "com.hailnet.audit" --web-dir www
-          npx cap add android
+          npx cap sync android || npx cap add android
           cd android
           ./gradlew assembleDebug
       - name: Upload APK
