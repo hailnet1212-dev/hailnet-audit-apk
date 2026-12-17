@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هايل نت — فاحص الإنترنت والشبكة</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --card: #121620;
+      --input: #0b0e15;
+      --gold: #d4af37;
+      --gold-hi: #f5d77f;
+      --gold-bg: rgba(212, 175, 55, 0.14);
+      --text: #f5f6f8;
+      --muted: #9ca3af;
+      --border: #252c3d;
+    }
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .header {
+      background: linear-gradient(135deg, #131722, #1b170c);
+      border: 1px solid var(--gold); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 14px;
+    }
+    .brand { color: var(--gold-hi); font-weight: bold; font-size: 18px; }
+    .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+    }
+    .title {
+      color: var(--gold); font-weight: bold; font-size: 14px;
+      margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
+    .quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    input {
+      width: 100%; background: var(--input); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 11px;
+      font-size: 13.5px; direction: ltr; text-align: left;
+    }
+    button {
+      background: var(--gold-bg); color: var(--gold-hi); border: 1px solid var(--gold);
+      border-radius: 10px; padding: 11px 14px; font-weight: bold; cursor: pointer; font-size: 13px;
+    }
+    button:active { background: var(--gold); color: #090b10; }
+    .full-btn { width: 100%; margin-bottom: 10px; }
+    pre {
+      background: #06080c; color: #e6edf3; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; min-height: 110px; max-height: 360px;
+      overflow-y: auto; font-size: 12.5px; line-height: 1.55;
+      direction: ltr; text-align: left; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">HAILNET // NET & PORT AUDIT</div>
+    <div class="sub">فحص مزود الإنترنت والمنافذ المكشوفة على أجهزتك</div>
+  </div>
+
+  <div class="card">
+    <div class="title">1. فحص مزود الإنترنت (ISP) وزمن الاستجابة</div>
+    <button class="full-btn" onclick="checkISP()">فحص الإنترنت والـ IP العام الآن</button>
+    <pre id="ispBox">جاهز للفحص...</pre>
+  </div>
+
+  <div class="card">
+    <div class="title">2. فحص منافذ جهاز أو مودم أو نقطة</div>
+    <div class="row">
+      <input id="hostInput" type="text" value="192.168.1.1" placeholder="IP الجهاز (مثال: 192.168.1.1 أو 192.168.88.1)" />
+      <button onclick="scanHost()">فحص المنافذ</button>
+    </div>
+    <div class="quick-row">
+      <button onclick="quickScanMikrotikModem()">فحص سريع (ميكروتك ومودمات)</button>
+      <button onclick="quickScanWebOnly()">فحص لوحات الويب (80,443,8080,1880)</button>
+    </div>
+    <input id="portsInput" type="text" value="21,22,23,53,80,443,1880,8080,8291,8728,8729" placeholder="المنافذ مفصولة بفاصلة" />
+    <pre id="portsBox">أدخل IP الجهاز المراد فحصه ثم اضغط زر الفحص...</pre>
+  </div>
+
+  <script>
+    async function measureHttpLatency(url) {
+      const start = performance.now();
+      try {
+        await fetch(url, { mode: "no-cors", cache: "no-store" });
+        const ms = Math.round(performance.now() - start);
+        return `${url} -> reachable (~${ms} ms)`;
+      } catch (e) {
+        return `${url} -> unreachable / blocked`;
+      }
+    }
+
+    async function checkISP() {
+      const box = document.getElementById("ispBox");
+      box.textContent = "جاري فحص مزود الإنترنت والاستجابة...";
+      let ipText = "تعذر جلب بيانات IP العام (تحقق من الاتصال)";
+      try {
+        const r = await fetch("https://ipinfo.io/json", { cache: "no-store" });
+        if (r.ok) {
+          const d = await r.json();
+          ipText =
+            `IP      : ${d.ip || "-"}\n` +
+            `ISP/Org : ${d.org || "-"}\n` +
+            `City    : ${d.city || "-"} | Region: ${d.region || "-"}\n` +
+            `Country : ${d.country || "-"}`;
+        }
+      } catch (_) {}
+
+      const l1 = await measureHttpLatency("https://1.1.1.1");
+      const l2 = await measureHttpLatency("https://www.google.com/generate_204");
+
+      box.textContent =
+        "=== ISP & PUBLIC IP ===\n" + ipText +
+        "\n\n=== LATENCY CHECK ===\n" + l1 + "\n" + l2;
+    }
+
+    function quickScanMikrotikModem() {
+      document.getElementById("portsInput").value = "21,22,23,53,80,443,8080,8291,8728,8729";
+      scanHost();
+    }
+
+    function quickScanWebOnly() {
+      document.getElementById("portsInput").value = "80,443,1880,8080";
+      scanHost();
+    }
+
+    async function scanHost() {
+      const host = document.getElementById("hostInput").value.trim();
+      const ports = document.getElementById("portsInput").value
+        .split(",")
+        .map(p => parseInt(p.trim(), 10))
+        .filter(p => !isNaN(p) && p > 0 && p <= 65535);
+
+      const box = document.getElementById("portsBox");
+      if (!host || !ports.length) {
+        box.textContent = "أدخل عنوان IP ومنافذ صحيحة.";
+        return;
+      }
+
+      box.textContent = `جاري فحص ${host} على المنافذ: ${ports.join(", ")} ...\n`;
+
+      const riskyPorts = {
+        21: "FTP (غير مشفر)",
+        23: "Telnet (غير مشفر - خطر)",
+        80: "HTTP Web Admin",
+        8080: "HTTP Proxy / Alt Web",
+        8291: "MikroTik Winbox",
+        8728: "MikroTik API",
+        8729: "MikroTik API-SSL"
+      };
+
+      const lines = [];
+      for (const port of ports) {
+        const start = performance.now();
+        let state = "closed/filtered";
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 1400);
+          await fetch(`http://${host}:${port}`, {
+            mode: "no-cors",
+            cache: "no-store",
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          const ms = Math.round(performance.now() - start);
+          state = `OPEN/RESPONDING (${ms} ms)`;
+        } catch (err) {
+          const ms = Math.round(performance.now() - start);
+          if (err.name !== "AbortError" && ms < 1350) {
+            state = `ACTIVE/REJECTED (${ms} ms)`;
+          }
+        }
+        const tag = riskyPorts[port] ? ` [${riskyPorts[port]}]` : "";
+        lines.push(`Port ${String(port).padEnd(5)} : ${state}${tag}`);
+      }
+
+      box.textContent += lines.join("\n");
+    }
+  </script>
+</body>
+</html>
