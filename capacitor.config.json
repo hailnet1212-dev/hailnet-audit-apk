@@ -3,7 +3,6 @@
   "appName": "HailNet Audit",
   "webDir": "www",
   "server": {
-    "url": "https://hailnet1212-dev.github.io/hailnet-audit-apk/",
     "cleartext": true
   }
 }
