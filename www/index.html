@@ -112,5 +112,74 @@
     loadCfg();
     setCmd('info');
   </script>
+
+  <div class="card" id="mtCard">
+    <h3>MikroTik SSH + كروت الهوت سبوت (5060)</h3>
+    <div class="grid">
+      <input id="apiBase" value="http://127.0.0.1:5060" placeholder="رابط السيرفر" />
+      <input id="mtHost" value="192.168.88.1" placeholder="IP الميكروتك" />
+      <input id="mtUser" value="admin" placeholder="اسم المستخدم" />
+      <input id="mtPass" type="password" placeholder="كلمة المرور (اختياري مع SSH Key)" />
+      <input id="mtPort" value="22" placeholder="منفذ SSH" />
+      <select id="mtCmd"></select>
+    </div>
+    <div class="actions">
+      <button onclick="mtLoadCmds()">تحديث الأوامر</button>
+      <button onclick="mtExec()">تنفيذ الأمر</button>
+    </div>
+    <div class="grid" style="margin-top:8px">
+      <input id="cardPrice" value="100" placeholder="فئة الكرت (100/150/250/300)" />
+      <input id="cardCount" value="10" placeholder="عدد الكروت" />
+    </div>
+    <div class="actions">
+      <button class="secondary" onclick="mtGenCards()">توليد كروت</button>
+      <button class="secondary" onclick="mtGetCards()">عرض الكروت</button>
+    </div>
+    <pre id="mtOut">جاهز للاتصال بـ 5060...</pre>
+  </div>
+  <script>
+    const mtApi = () => (document.getElementById('apiBase').value || 'http://127.0.0.1:5060').replace(/\/$/, '');
+    async function mtLoadCmds() {
+      try {
+        const r = await fetch(mtApi() + '/api/commands');
+        const list = await r.json();
+        const sel = document.getElementById('mtCmd');
+        sel.innerHTML = list.map(k => `<option value="${k}">${k}</option>`).join('');
+        document.getElementById('mtOut').textContent = 'تم جلب ' + list.length + ' أمر.';
+      } catch (e) {
+        document.getElementById('mtOut').textContent = 'خطأ جلب الأوامر: ' + e.message;
+      }
+    }
+    async function mtExec() {
+      const body = {
+        host: document.getElementById('mtHost').value,
+        user: document.getElementById('mtUser').value,
+        password: document.getElementById('mtPass').value,
+        port: Number(document.getElementById('mtPort').value || 22),
+        command_key: document.getElementById('mtCmd').value
+      };
+      try {
+        const r = await fetch(mtApi() + '/api/router/exec', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+        });
+        document.getElementById('mtOut').textContent = JSON.stringify(await r.json(), null, 2);
+      } catch (e) {
+        document.getElementById('mtOut').textContent = 'خطأ التنفيذ: ' + e.message;
+      }
+    }
+    async function mtGenCards() {
+      const body = { price: Number(document.getElementById('cardPrice').value || 100), count: Number(document.getElementById('cardCount').value || 10) };
+      const r = await fetch(mtApi() + '/api/cards/generate', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+      });
+      document.getElementById('mtOut').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function mtGetCards() {
+      const r = await fetch(mtApi() + '/api/cards');
+      document.getElementById('mtOut').textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    mtLoadCmds();
+  </script>
+
 </body>
 </html>
