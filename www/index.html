@@ -3,224 +3,114 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HailNet Audit Royal</title>
+  <title>HailNet Audit - OpenWrt Manager</title>
   <style>
-    :root {
-      --bg: #0b0d12;
-      --card: #131722;
-      --gold: #d4af37;
-      --gold-dim: rgba(212, 175, 55, 0.22);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --bad: #ef4444;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0; padding: 14px; background: var(--bg); color: var(--text);
-    }
-    .header {
-      border: 1px solid var(--gold); border-radius: 14px; padding: 14px;
-      text-align: center; background: linear-gradient(135deg, #161b28, #0d1017);
-      margin-bottom: 14px; box-shadow: 0 0 18px rgba(212,175,55,0.12);
-    }
-    .header h1 { margin: 0; font-size: 19px; color: var(--gold); letter-spacing: 0.6px; }
-    .header p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
-    .card {
-      background: var(--card); border: 1px solid var(--gold-dim);
-      border-radius: 14px; padding: 14px; margin-bottom: 14px;
-    }
-    .card h2 {
-      margin: 0 0 10px; font-size: 15px; color: var(--gold);
-      display: flex; align-items: center; justify-content: space-between;
-    }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 14px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    h2, h3 { margin: 0 0 10px; color: #38bdf8; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    button {
-      background: #1f2533; color: var(--gold); border: 1px solid var(--gold);
-      border-radius: 10px; padding: 10px; font-size: 13px; font-weight: 600;
-      cursor: pointer; width: 100%;
-    }
-    button:active { transform: scale(0.98); background: #2a3142; }
-    input {
-      width: 100%; background: #0c0f16; color: var(--text);
-      border: 1px solid #2e3545; border-radius: 10px; padding: 10px;
-      font-size: 13px; margin-bottom: 8px; direction: ltr; text-align: left;
-    }
-    .log {
-      background: #090b10; border: 1px solid #242b38; border-radius: 10px;
-      padding: 10px; margin-top: 10px; font-family: monospace; font-size: 12px;
-      white-space: pre-wrap; line-height: 1.55; max-height: 220px; overflow-y: auto;
-      direction: ltr; text-align: left;
-    }
-    .badge {
-      font-size: 11px; padding: 2px 8px; border-radius: 99px;
-      border: 1px solid var(--gold-dim); color: var(--muted);
-    }
-    .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+    input, button, textarea { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 14px; }
+    button { background: #0284c7; border: none; font-weight: 700; cursor: pointer; margin-top: 6px; }
+    button.secondary { background: #334155; }
+    button.danger { background: #b91c1c; }
+    pre { background: #020617; color: #86efac; padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 12px; direction: ltr; text-align: left; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1>HAILNET // ROYAL NET AUDIT</h1>
-    <p>لوحة فحص الشبكة والخطوط وستارلينك والمنافذ - هايل نت</p>
-  </div>
-
-  <!-- 1. فحص IP الشبكة التلقائي -->
   <div class="card">
-    <h2>1. فحص IP الشبكة التلقائي <span class="badge" id="ispBadge">جاهز</span></h2>
-    <button onclick="checkPublicIP()">فحص الـ IP العام والمزود الآن</button>
-    <div class="log" id="ipLog">اضغط للبدء بفحص عنوان الشبكة والمزود وزمن الاستجابة...</div>
-  </div>
-
-  <!-- 2. فحص جميع خطوط الإنترنت -->
-  <div class="card">
-    <h2>2. فحص جميع خطوط الإنترنت <span class="badge" id="wanBadge">Multi-WAN</span></h2>
-    <button onclick="checkAllLines()">فحص الاستقرار وزمن الاستجابة للخطوط</button>
-    <div class="log" id="wanLog">سيتم فحص نقاط القياس العالمية والمحلية وتقدير جودة الاتصال...</div>
-  </div>
-
-  <!-- 3. فحص ستارلينك الخاص -->
-  <div class="card">
-    <h2>3. فحص ستارلينك الخاص (Starlink) <span class="badge" id="slBadge">192.168.100.1</span></h2>
+    <h2>مدير مودم OpenWrt — هايل نت</h2>
     <div class="grid">
-      <button onclick="checkStarlink()">فحص بوابة ستارلينك</button>
-      <button onclick="window.open('http://192.168.100.1', '_blank')">فتح لوحة الطبق</button>
+      <input id="ip" value="192.168.1.1" />
+      <input id="port" value="22" />
+      <input id="user" value="root" />
+      <input id="bridge" value="http://127.0.0.1:8765/run" />
     </div>
-    <div class="log" id="slLog">يفحص استجابة 192.168.100.1 وزمن الوصول (RTT) لخط ستارلينك...</div>
+    <div class="actions">
+      <button class="secondary" onclick="saveCfg()">حفظ الإعدادات</button>
+      <button class="secondary" onclick="copyCmd()">نسخ أمر SSH</button>
+    </div>
   </div>
-
-  <!-- 4. فحص منافذ المودمات والنقاط -->
   <div class="card">
-    <h2>4. فحص منافذ المودمات والميكروتك</h2>
-    <input id="targetHost" value="192.168.1.1" placeholder="IP مثل 192.168.1.1" />
-    <input id="targetPorts" value="21,22,23,53,80,443,8080,8291,8728,8729" />
-    <div class="grid" style="margin-bottom:8px;">
-      <button onclick="preset('192.168.88.1','8291,8728,8729,80,443,22')">MikroTik</button>
-      <button onclick="preset('192.168.1.1','80,443,22,8080')">OpenWrt / مودم</button>
-      <button onclick="preset('192.168.1.20','80,443,22')">Ubiquiti</button>
-      <button onclick="scanPorts()">بدء فحص المنافذ</button>
+    <h3>أوامر سريعة</h3>
+    <div class="actions">
+      <button onclick="setCmd('info')">معلومات وفحص شامل</button>
+      <button onclick="setCmd('leases')">الأجهزة المتصلة</button>
+      <button onclick="setCmd('wifi_scan')">فحص قنوات Wi-Fi</button>
+      <button onclick="setCmd('backup')">نسخة احتياطية</button>
+      <button onclick="setCmd('pkgs')">تحديث الثيمات/اللغة</button>
+      <button class="danger" onclick="setCmd('reboot')">إعادة تشغيل المودم</button>
     </div>
-    <div class="log" id="portLog">جاهز لفحص المنافذ...</div>
   </div>
-
-  <button onclick="copyReport()" style="margin-bottom:18px;">نسخ التقرير الملكي الكامل</button>
-
-<script>
-const PORT_LABELS = {
-  21: 'FTP (غير مشفر)', 22: 'SSH', 23: 'Telnet (خطر)', 53: 'DNS',
-  80: 'HTTP Web', 443: 'HTTPS', 8080: 'Alt Web', 8291: 'Winbox',
-  8728: 'MikroTik API', 8729: 'MikroTik API-SSL'
-};
-
-async function measureFetch(url, timeoutMs = 3500) {
-  const ctrl = new AbortController();
-  const id = setTimeout(() => ctrl.abort(), timeoutMs);
-  const t0 = performance.now();
-  try {
-    const res = await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
-    const ms = Math.round(performance.now() - t0);
-    clearTimeout(id);
-    return { ok: true, ms, status: res.status || 'opaque' };
-  } catch (e) {
-    const ms = Math.round(performance.now() - t0);
-    clearTimeout(id);
-    return { ok: false, ms, err: e.name };
-  }
-}
-
-async function checkPublicIP() {
-  const log = document.getElementById('ipLog');
-  const badge = document.getElementById('ispBadge');
-  badge.textContent = 'جاري الفحص...';
-  log.textContent = 'Checking public IP & ISP...\n';
-  const t0 = performance.now();
-  try {
-    const r = await fetch('https://ipwho.is/', { cache: 'no-store' });
-    const d = await r.json();
-    const ms = Math.round(performance.now() - t0);
-    log.textContent =
-      `IP       : ${d.ip || 'N/A'}\n` +
-      `ISP      : ${d.connection?.isp || d.isp || 'N/A'}\n` +
-      `Org      : ${d.connection?.org || 'N/A'}\n` +
-      `Country  : ${d.country || 'N/A'} (${d.city || ''})\n` +
-      `Latency  : ${ms} ms`;
-    badge.textContent = `${ms} ms`;
-  } catch (e) {
-    log.textContent = 'فشل جلب الـ IP العام. تأكد من الاتصال بالإنترنت.';
-    badge.textContent = 'خطأ';
-  }
-}
-
-async function checkAllLines() {
-  const log = document.getElementById('wanLog');
-  const badge = document.getElementById('wanBadge');
-  badge.textContent = 'يفحص...';
-  const targets = [
-    { name: 'Cloudflare 204', url: 'https://cp.cloudflare.com/generate_204' },
-    { name: 'Google 204    ', url: 'https://clients3.google.com/generate_204' },
-    { name: 'YouTube / CDN ', url: 'https://www.youtube.com/favicon.ico' },
-    { name: 'IP API        ', url: 'https://ipwho.is/' }
-  ];
-  let out = '';
-  let okCount = 0;
-  for (const t of targets) {
-    const r = await measureFetch(t.url, 4000);
-    const state = r.ok ? (r.ms < 200 ? 'OK' : 'SLOW') : 'FAIL';
-    if (r.ok) okCount++;
-    out += `${t.name} : ${state} (${r.ms} ms)\n`;
-  }
-  log.textContent = out.trim();
-  badge.textContent = `${okCount}/${targets.length} نشط`;
-}
-
-async function checkStarlink() {
-  const log = document.getElementById('slLog');
-  const badge = document.getElementById('slBadge');
-  badge.textContent = 'يفحص...';
-  log.textContent = 'Probing Starlink gateway 192.168.100.1...\n';
-  const http = await measureFetch('http://192.168.100.1', 2500);
-  const grpc = await measureFetch('http://192.168.100.1:9200', 1800);
-  log.textContent =
-    `Dish HTTP (80)   : ${http.ok ? 'REACHABLE' : 'NO REPLY/BLOCKED'} (${http.ms} ms)\n` +
-    `Dish gRPC (9200) : ${grpc.ok ? 'ACTIVE' : 'FILTERED/TIMEOUT'} (${grpc.ms} ms)\n` +
-    `ملاحظة: يجب أن يكون المسار إلى 192.168.100.1 موجهاً عبر خط ستارلينك في MikroTik.`;
-  badge.textContent = http.ok ? 'متصل' : 'فحص المسار';
-}
-
-function preset(host, ports) {
-  document.getElementById('targetHost').value = host;
-  document.getElementById('targetPorts').value = ports;
-}
-
-async function scanPorts() {
-  const host = document.getElementById('targetHost').value.trim();
-  const ports = document.getElementById('targetPorts').value
-    .split(',').map(p => parseInt(p.trim(), 10)).filter(Boolean);
-  const log = document.getElementById('portLog');
-  log.textContent = `Scanning ${host}...\n`;
-  for (const p of ports) {
-    const t0 = performance.now();
-    await measureFetch(`http://${host}:${p}`, 1200);
-    const ms = Math.round(performance.now() - t0);
-    const label = PORT_LABELS[p] ? ` [${PORT_LABELS[p]}]` : '';
-    const status = ms < 900 ? 'ACTIVE/REJECTED' : 'TIMEOUT';
-    log.textContent += `Port ${String(p).padEnd(5)} : ${status} (${ms} ms)${label}\n`;
-  }
-}
-
-function copyReport() {
-  const txt =
-    `=== HAILNET ROYAL AUDIT ===\n` +
-    `[IP]\n${document.getElementById('ipLog').textContent}\n\n` +
-    `[Multi-WAN]\n${document.getElementById('wanLog').textContent}\n\n` +
-    `[Starlink]\n${document.getElementById('slLog').textContent}\n\n` +
-    `[Ports]\n${document.getElementById('portLog').textContent}`;
-  navigator.clipboard?.writeText(txt).then(
-    () => alert('تم نسخ التقرير الملكي بنجاح'),
-    () => alert('تعذر النسخ التلقائي')
-  );
-}
-</script>
+  <div class="card">
+    <h3>تغيير Wi-Fi / أمر مخصص</h3>
+    <div class="grid">
+      <input id="ssid" placeholder="اسم الشبكة (SSID)" />
+      <input id="wkey" placeholder="كلمة مرور Wi-Fi" />
+    </div>
+    <button onclick="setCmd('wifi_set')">توليد أمر تغيير Wi-Fi</button>
+    <textarea id="customCmd" rows="2" placeholder="أمر UCI أو Shell مخصص..."></textarea>
+    <div class="actions">
+      <button onclick="runBridge()">تنفيذ عبر الجسر</button>
+      <button class="secondary" onclick="setCmd('custom')">توليد SSH للأمر</button>
+    </div>
+    <pre id="out"></pre>
+  </div>
+  <script>
+    const $ = id => document.getElementById(id);
+    const cmds = {
+      info: 'cat /tmp/sysinfo/model; free -m; df -h /overlay /tmp; logread | tail -n 10',
+      leases: 'cat /tmp/dhcp.leases; echo "---"; ip neigh show | grep -v FAILED',
+      wifi_scan: 'iw dev | awk "/Interface/{print $2}"; iwinfo 2>/dev/null || true',
+      backup: 'sysupgrade -b /tmp/backup-$(date +%F_%H%M).tar.gz && ls -lh /tmp/backup-*.tar.gz',
+      pkgs: 'opkg update && opkg upgrade luci-theme-* luci-i18n-* lldpd mndp 2>/dev/null || true',
+      reboot: 'reboot'
+    };
+    function saveCfg() {
+      localStorage.setItem('owrt_cfg', JSON.stringify({ ip: $('ip').value, port: $('port').value, user: $('user').value, bridge: $('bridge').value }));
+      renderCmd($('customCmd').value || cmds.info);
+    }
+    function loadCfg() {
+      const c = JSON.parse(localStorage.getItem('owrt_cfg') || '{}');
+      if (c.ip) $('ip').value = c.ip;
+      if (c.port) $('port').value = c.port;
+      if (c.user) $('user').value = c.user;
+      if (c.bridge) $('bridge').value = c.bridge;
+    }
+    function renderCmd(remoteCmd) {
+      const ip = $('ip').value || '192.168.1.1';
+      const port = $('port').value || '22';
+      const user = $('user').value || 'root';
+      const esc = (remoteCmd || '').replaceAll('"', '\\"');
+      $('out').textContent = 'ssh -o StrictHostKeyChecking=no -p ' + port + ' ' + user + '@' + ip + ' "' + esc + '"';
+    }
+    function setCmd(type) {
+      if (type === 'wifi_set') {
+        const s = $('ssid').value.trim(), k = $('wkey').value;
+        const c = "uci set wireless.default_radio0.ssid='" + s + "'" + (k ? "; uci set wireless.default_radio0.key='" + k + "'" : '') + "; uci commit wireless; wifi reload";
+        $('customCmd').value = c;
+        renderCmd(c);
+        return;
+      }
+      if (type === 'custom') return renderCmd($('customCmd').value || 'uptime');
+      $('customCmd').value = cmds[type] || '';
+      renderCmd(cmds[type] || 'uptime');
+    }
+    function copyCmd() { navigator.clipboard?.writeText($('out').textContent); }
+    async function runBridge() {
+      const url = $('bridge').value.trim();
+      const cmd = $('customCmd').value.trim() || cmds.info;
+      renderCmd(cmd);
+      if (!url) return;
+      try {
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ip: $('ip').value, port: $('port').value, user: $('user').value, cmd }) });
+        $('out').textContent = await res.text();
+      } catch (e) {
+        $('out').textContent += '\n\n[Bridge Error] ' + (e && e.message ? e.message : e);
+      }
+    }
+    loadCfg();
+    setCmd('info');
+  </script>
 </body>
 </html>
